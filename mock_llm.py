@@ -15,8 +15,10 @@ STOP = set("a an the is are was were be to of in on at for from by and or if it 
            "do does did can could will would should how what when which who where why not no this that with as "
            "any there their them have has had get got please about into than then so also".split())
 
+
 def words(text):
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
+
 
 def hash_embed(text, dim=256):
     """Offline stand-in for an embedding model: a hashed bag of words, scaled to unit length.
@@ -27,6 +29,7 @@ def hash_embed(text, dim=256):
         v[zlib.crc32(w.encode("utf-8")) % dim] += 1.0
     n = np.linalg.norm(v)
     return v / n if n else v
+
 
 def _fault(ticket_id):
     """Which mistake the model makes on its first attempt for this ticket (None = no mistake)."""
@@ -42,6 +45,7 @@ def _fault(ticket_id):
     if n % 29 == 11:
         return "amount_text"    # amount_inr as a string such as "INR 800"
     return None
+
 
 def mock_extract(prompt, ticket_id, attempt):
     """Return the model's raw text for one extraction call. `attempt` is 1, 2 or 3.
@@ -84,6 +88,7 @@ def mock_extract(prompt, ticket_id, attempt):
         elif fault == "amount_text":
             out["amount_inr"] = "INR %s" % (amt.group(1) if amt else "unknown")
     return json.dumps(out)
+
 
 def mock_answer(prompt):
     """Return the model's answer to a prompt that contains a 'FACTS:' block and a 'QUESTION:' line."""

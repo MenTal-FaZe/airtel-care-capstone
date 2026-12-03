@@ -4,6 +4,7 @@ import json
 
 import requests
 
+
 class FakeResponse:
     """The small part of requests.Response that the capstone uses."""
 
@@ -15,6 +16,7 @@ class FakeResponse:
 
     def json(self):
         return self._payload
+
 
 class MockTicketAPI:
     TOKEN = "demo-key"

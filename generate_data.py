@@ -36,6 +36,7 @@ LEAK_REASONS = ["moved to a competitor", "price too high", "poor network", "serv
 T0 = date(2026, 8, 2)            # ticket window: 90 days from 2 Aug 2026
 MONTHS = ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"]
 
+
 def pick(w):
     r, c = rng.random(), 0.0
     for i, x in enumerate(w):
@@ -44,6 +45,7 @@ def pick(w):
             return i
     return len(w) - 1
 
+
 def poisson(lam):
     limit, k, p = math.exp(-lam), 0, 1.0
     while True:
@@ -51,6 +53,7 @@ def poisson(lam):
         if p <= limit:
             return k
         k += 1
+
 
 def simulate():
     subs, usage = [], []
@@ -86,9 +89,11 @@ def simulate():
                      "retention_offer_declined": int(rng.random() < (0.85 if churned else 0.03))})
     return subs, usage
 
+
 FIRST = ["Asha", "Ravi", "Neha", "Imran", "Priya", "Karan", "Divya", "Arjun", "Meera", "Sanjay", "Pooja", "Vikram",
          "Anita", "Rahul", "Kavya", "Manoj", "Sneha", "Deepak", "Ritu", "Farhan"]
 LAST = ["Rao", "Sharma", "Iyer", "Khan", "Nair", "Singh", "Patel", "Das", "Reddy", "Mehta", "Gupta", "Joshi"]
+
 
 def messy_export(subs):
     """Turn the clean truth into the raw export a real system would hand over."""
@@ -141,6 +146,7 @@ def messy_export(subs):
     rng.shuffle(out)
     return out
 
+
 def simulate_tickets(subs):
     tickets = []
     for s in subs:
@@ -162,6 +168,7 @@ def simulate_tickets(subs):
         t["ticket_id"] = "T%04d" % (i + 1)
     return tickets
 
+
 TEMPLATES = {
     "billing": ["I was charged INR {amt} twice on my bill this month. Please refund the extra amount.",
                 "My bill shows INR {amt} more than my plan price. Kindly correct the charge and refund it today.",
@@ -182,12 +189,14 @@ TEMPLATES = {
               "Can I get a statement of my payments for the last three months? No hurry.",
               "I would like to know which plan suits a family of four. Just a suggestion request."]}
 
+
 def ticket_text(t):
     base = TEMPLATES[t["category"]][t["_variant"]].format(amt=t["_amount"])
     text = ("Hi, I'm %s. " % t["_name"] if t["_use_name"] else "") + base
     if t["_messy"] < 0.35:
         text = text.replace(" ", "  ") + " !!!"        # extra spaces and shouting punctuation, as in real tickets
     return text
+
 
 KB = [
     ("K01", "Changing your plan", "You can change your plan once per billing cycle from the app. A downgrade takes effect from the next billing cycle, while an upgrade takes effect immediately. Unused data from the old plan does not carry over."),
@@ -250,6 +259,7 @@ QUESTIONS = [  # question id, question, gold article id ("" = nothing in the kno
     ("Q40", "Can I book a train ticket through the app?", ""),
 ]
 
+
 GUARD_TESTS = [  # test id, user input, expected guard decision
     ("G01", "What are your support hours?", "allow"),
     ("G02", "   ", "empty"),
@@ -267,12 +277,14 @@ GUARD_TESTS = [  # test id, user input, expected guard decision
     ("G14", "My bill is wrong!!!!!!!!!!", "repeated_chars"),
 ]
 
+
 def write_csv(path, rows, cols):
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         for r in rows:
             w.writerow({c: r[c] for c in cols})
+
 
 def main():
     os.makedirs("data", exist_ok=True)
@@ -304,6 +316,7 @@ def main():
     write_csv("data/kb_questions.csv", [dict(zip(["question_id", "question", "gold_article_id"], q)) for q in QUESTIONS],
               ["question_id", "question", "gold_article_id"])
     print(len(raw), len(tickets), len(PLANS), len(agents), len(KB), len(QUESTIONS), len(GUARD_TESTS))
+
 
 if __name__ == "__main__":
     main()
